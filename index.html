@@ -3,835 +3,373 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🃏 Poker Game Machine</title>
+<title>Poker Game Machine</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  :root {
-    --bg: #0d1117;
-    --card-bg: #161b22;
-    --border: #30363d;
-    --green: #238636;
-    --green-hover: #2ea043;
-    --gold: #f0b429;
-    --red: #da3633;
-    --blue: #388bfd;
-    --purple: #a371f7;
-    --text: #e6edf3;
-    --text-dim: #8b949e;
-    --accent: #f78166;
-  }
-
-  body {
-    font-family: 'Inter', system-ui, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  /* ── HEADER ── */
-  .header {
-    text-align: center;
-    padding: 2rem 1rem 1rem;
-    background: linear-gradient(180deg, #1a1f2e 0%, var(--bg) 100%);
-    border-bottom: 1px solid var(--border);
-  }
-  .header h1 {
-    font-size: 2.5rem;
-    font-weight: 900;
-    background: linear-gradient(135deg, var(--gold), var(--accent), var(--red));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    letter-spacing: 2px;
-  }
-  .header .suits {
-    font-size: 1.4rem;
-    margin-top: 0.3rem;
-    letter-spacing: 6px;
-  }
-  .suit-red { color: var(--red); }
-  .suit-black { color: var(--text); }
-
-  /* ── CONTROLS ── */
-  .controls {
-    display: flex;
-    justify-content: center;
-    gap: 0.75rem;
-    padding: 1.5rem 1rem;
-    flex-wrap: wrap;
-  }
-  .btn {
-    padding: 0.7rem 1.5rem;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--card-bg);
-    color: var(--text);
-    font-size: 0.95rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .btn:hover { border-color: var(--text-dim); transform: translateY(-1px); }
-  .btn-primary {
-    background: var(--green);
-    border-color: var(--green);
-    font-size: 1.1rem;
-    padding: 0.85rem 2.2rem;
-  }
-  .btn-primary:hover { background: var(--green-hover); }
-  .btn-active { border-color: var(--blue); color: var(--blue); }
-
-  /* ── ROUND COUNTER ── */
-  .round-badge {
-    text-align: center;
-    padding: 0.3rem;
-  }
-  .round-badge span {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    padding: 0.4rem 1.2rem;
-    border-radius: 20px;
-    font-size: 0.85rem;
-    color: var(--text-dim);
-  }
-
-  /* ── GAME CARD ── */
-  .game-area {
-    max-width: 700px;
-    margin: 0 auto;
-    padding: 0 1rem 2rem;
-  }
-  .game-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    overflow: hidden;
-    animation: slideUp 0.5s ease;
-  }
-  @keyframes slideUp {
-    from { opacity: 0; transform: translateY(30px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  .game-card-header {
-    padding: 1.5rem 1.5rem 1rem;
-    border-bottom: 1px solid var(--border);
-  }
-  .category-badge {
-    display: inline-block;
-    padding: 0.25rem 0.75rem;
-    border-radius: 12px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 0.75rem;
-  }
-  .cat-classic   { background: #1a3a2a; color: #3fb950; }
-  .cat-wildcard  { background: #3a2a1a; color: var(--gold); }
-  .cat-crazy     { background: #3a1a2a; color: #f778ba; }
-
-  .game-name {
-    font-size: 1.8rem;
-    font-weight: 900;
-    margin-bottom: 0.25rem;
-  }
-  .game-players {
-    color: var(--text-dim);
-    font-size: 0.9rem;
-  }
-  .game-desc {
-    padding: 1.25rem 1.5rem;
-    font-size: 1.05rem;
-    line-height: 1.5;
-    color: var(--text);
-    border-bottom: 1px solid var(--border);
-    background: rgba(255,255,255,0.02);
-  }
-
-  /* Rules list */
-  .game-rules {
-    padding: 1.25rem 1.5rem;
-  }
-  .game-rules h3 {
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--text-dim);
-    margin-bottom: 0.75rem;
-  }
-  .game-rules ol {
-    padding-left: 1.2rem;
-  }
-  .game-rules li {
-    padding: 0.35rem 0;
-    line-height: 1.5;
-    color: var(--text);
-    font-size: 0.95rem;
-  }
-  .game-rules li::marker {
-    color: var(--text-dim);
-  }
-
-  /* Wild card badge */
-  .wild-badge {
-    margin: 0 1.5rem 1.25rem;
-    padding: 0.75rem 1rem;
-    background: linear-gradient(135deg, #2a1f0a, #1f2a0a);
-    border: 1px solid #5a4a1a;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-  }
-  .wild-badge .label {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--gold);
-    font-weight: 700;
-  }
-  .wild-badge .value {
-    font-size: 0.95rem;
-  }
-
-  /* Twist banner */
-  .twist-banner {
-    margin: 0 1.5rem 1.25rem;
-    padding: 1rem;
-    background: linear-gradient(135deg, #2a0a2a, #1a0a2a);
-    border: 1px solid #6a3a8a;
-    border-radius: 10px;
-    animation: pulse 2s infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(163,113,247,0.2); }
-    50%      { box-shadow: 0 0 15px 2px rgba(163,113,247,0.15); }
-  }
-  .twist-banner .twist-name {
-    font-weight: 700;
-    font-size: 1rem;
-    margin-bottom: 0.3rem;
-    color: var(--purple);
-  }
-  .twist-banner .twist-effect {
-    font-size: 0.9rem;
-    color: #caa6f7;
-    line-height: 1.4;
-  }
-
-  /* ── SHUFFLE ANIMATION ── */
-  .shuffle-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.8);
-    z-index: 100;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-  .shuffle-overlay.active { display: flex; }
-  .shuffle-cards {
-    font-size: 5rem;
-    animation: shuffleSpin 0.8s ease-in-out;
-  }
-  @keyframes shuffleSpin {
-    0%   { transform: rotateY(0deg) scale(0.5); opacity: 0; }
-    50%  { transform: rotateY(180deg) scale(1.2); opacity: 1; }
-    100% { transform: rotateY(360deg) scale(1); opacity: 1; }
-  }
-  .shuffle-text {
-    font-size: 1.2rem;
-    color: var(--gold);
-    font-weight: 600;
-    letter-spacing: 3px;
-  }
-
-  /* ── WELCOME ── */
-  .welcome {
-    text-align: center;
-    padding: 4rem 2rem;
-    color: var(--text-dim);
-  }
-  .welcome .big-icon { font-size: 4rem; margin-bottom: 1rem; }
-  .welcome p { font-size: 1.1rem; margin-bottom: 0.5rem; }
-  .welcome .hint { font-size: 0.9rem; margin-top: 1rem; }
-
-  /* ── HAND RANKINGS MODAL ── */
-  .modal-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.75);
-    z-index: 200;
-    justify-content: center;
-    align-items: center;
-    padding: 1rem;
-  }
-  .modal-overlay.active { display: flex; }
-  .modal {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    max-width: 480px;
-    width: 100%;
-    max-height: 90vh;
-    overflow-y: auto;
-    padding: 2rem;
-  }
-  .modal h2 { margin-bottom: 1.2rem; font-size: 1.3rem; }
-  .modal .close-btn {
-    float: right;
-    background: none;
-    border: none;
-    color: var(--text-dim);
-    font-size: 1.5rem;
-    cursor: pointer;
-  }
-  .hand-rank {
-    display: flex;
-    align-items: center;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid var(--border);
-    gap: 1rem;
-  }
-  .hand-rank:last-child { border-bottom: none; }
-  .hand-rank .rank-num {
-    width: 28px;
-    height: 28px;
-    background: var(--border);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.75rem;
-    font-weight: 700;
-    flex-shrink: 0;
-  }
-  .hand-rank .rank-name { font-weight: 600; }
-  .hand-rank .rank-example { color: var(--text-dim); font-size: 0.85rem; }
-  .rank-special { color: var(--gold); }
-
-  /* ── STATS PANEL ── */
-  .stats-panel {
-    display: none;
-    max-width: 700px;
-    margin: 0 auto;
-    padding: 0 1rem 2rem;
-  }
-  .stats-panel.active { display: block; }
-  .stats-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 1.5rem;
-  }
-  .stats-card h3 {
-    font-size: 1.1rem;
-    margin-bottom: 1rem;
-    color: var(--text-dim);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-weight: 700;
-  }
-  .stat-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 0.6rem;
-  }
-  .stat-bar .stat-label {
-    width: 100px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    text-align: right;
-  }
-  .stat-bar .bar-track {
-    flex: 1;
-    height: 20px;
-    background: #21262d;
-    border-radius: 6px;
-    overflow: hidden;
-  }
-  .stat-bar .bar-fill {
-    height: 100%;
-    border-radius: 6px;
-    transition: width 0.6s ease;
-    display: flex;
-    align-items: center;
-    padding-left: 8px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    min-width: 24px;
-  }
-  .bar-classic  { background: var(--green); }
-  .bar-wildcard { background: var(--gold); color: #000; }
-  .bar-crazy    { background: #f778ba; color: #000; }
-
-  .history-list {
-    margin-top: 1.5rem;
-  }
-  .history-item {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .history-item:last-child { border-bottom: none; }
-  .history-round {
-    width: 36px;
-    height: 36px;
-    background: #21262d;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.8rem;
-    font-weight: 700;
-    flex-shrink: 0;
-  }
-  .history-name { font-weight: 600; }
-  .history-cat { font-size: 0.8rem; color: var(--text-dim); }
-
-  /* ── ALL GAMES LIST ── */
-  .all-games-panel {
-    display: none;
-    max-width: 700px;
-    margin: 0 auto;
-    padding: 0 1rem 2rem;
-  }
-  .all-games-panel.active { display: block; }
-  .games-section {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 1.25rem 1.5rem;
-    margin-bottom: 1rem;
-  }
-  .games-section h3 {
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--text-dim);
-    margin-bottom: 0.75rem;
-    font-weight: 700;
-  }
-  .game-list-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid var(--border);
-    font-size: 0.95rem;
-  }
-  .game-list-item:last-child { border-bottom: none; }
-  .game-list-item .players-tag {
-    font-size: 0.8rem;
-    color: var(--text-dim);
-    background: #21262d;
-    padding: 0.15rem 0.5rem;
-    border-radius: 8px;
-  }
-
-  /* ── RESPONSIVE ── */
-  @media (max-width: 600px) {
-    .header h1 { font-size: 1.6rem; }
-    .controls { gap: 0.4rem; }
-    .btn { padding: 0.5rem 0.8rem; font-size: 0.8rem; }
-    .btn-primary { padding: 0.65rem 1.2rem; font-size: 0.95rem; }
-    .game-name { font-size: 1.4rem; }
-  }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0d1117;--card-bg:#161b22;--border:#30363d;--green:#238636;--green-hover:#2ea043;--gold:#f0b429;--red:#da3633;--blue:#388bfd;--purple:#a371f7;--text:#e6edf3;--text-dim:#8b949e;--accent:#f78166;--felt:#1a5c2a;--felt-dark:#0f3d1a}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.header{text-align:center;padding:1.5rem 1rem .6rem;background:linear-gradient(180deg,#1a1f2e 0%,var(--bg) 100%);border-bottom:1px solid var(--border)}
+.header h1{font-size:2.2rem;font-weight:900;background:linear-gradient(135deg,var(--gold),var(--accent),var(--red));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:2px}
+.header .suits{font-size:1.2rem;margin-top:.15rem;letter-spacing:6px}
+.suit-red{color:var(--red)}.suit-black{color:var(--text)}
+.controls{display:flex;justify-content:center;gap:.6rem;padding:1rem;flex-wrap:wrap}
+.btn{padding:.6rem 1.1rem;border:1px solid var(--border);border-radius:8px;background:var(--card-bg);color:var(--text);font-size:.88rem;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.4rem}
+.btn:hover{border-color:var(--text-dim);transform:translateY(-1px)}
+.btn-primary{background:var(--green);border-color:var(--green);font-size:1.05rem;padding:.75rem 2rem}
+.btn-primary:hover{background:var(--green-hover)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.round-badge{text-align:center;padding:.3rem}
+.round-badge span{background:var(--card-bg);border:1px solid var(--border);padding:.3rem 1rem;border-radius:20px;font-size:.85rem;color:var(--text-dim)}
+.table-area{max-width:760px;margin:.8rem auto 0;padding:0 1rem;display:none}
+.felt{background:radial-gradient(ellipse at center,var(--felt) 0%,var(--felt-dark) 100%);border:3px solid #2a7a3a;border-radius:100px;padding:1.8rem 1.2rem;box-shadow:0 0 40px rgba(0,0,0,.5),inset 0 0 60px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;gap:.8rem}
+.table-label{font-size:.7rem;text-transform:uppercase;letter-spacing:3px;color:rgba(255,255,255,.3);font-weight:700}
+.community-cards{display:flex;gap:.65rem;justify-content:center;perspective:800px}
+.card-slot{width:76px;height:108px;position:relative}
+.card-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,0,.2,1)}
+.card-slot.revealed .card-inner{transform:rotateY(180deg)}
+.card-front,.card-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:8px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.card-back{background:linear-gradient(135deg,#1a3a8a,#2a2a6a);border:2px solid #4a5a9a;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.card-back-pattern{width:56px;height:82px;border:2px solid rgba(255,255,255,.12);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;background:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(255,255,255,.03) 4px,rgba(255,255,255,.03) 8px)}
+.card-front{background:#fff;border:2px solid #ddd;transform:rotateY(180deg);box-shadow:0 2px 8px rgba(0,0,0,.3);padding:4px;color:#000}
+.card-front.red{color:var(--red)}.card-front.black{color:#1a1a2e}
+.card-front.joker-card{background:linear-gradient(135deg,#fff4e0,#ffe0f0);color:#9b30ff}
+.card-rank-top{position:absolute;top:4px;left:6px;font-size:.8rem;font-weight:900;line-height:1}
+.card-suit-top{position:absolute;top:16px;left:6px;font-size:.65rem;line-height:1}
+.card-center{font-size:2rem}
+.card-rank-bottom{position:absolute;bottom:4px;right:6px;font-size:.8rem;font-weight:900;line-height:1;transform:rotate(180deg)}
+.card-suit-bottom{position:absolute;bottom:16px;right:6px;font-size:.65rem;line-height:1;transform:rotate(180deg)}
+.card-slot.dealing{animation:dealIn .3s ease forwards}
+@keyframes dealIn{from{opacity:0;transform:translateY(-30px) scale(.8)}to{opacity:1;transform:translateY(0) scale(1)}}
+.card-slot.revealed .card-front{box-shadow:0 0 12px rgba(255,255,255,.15),0 2px 8px rgba(0,0,0,.3)}
+.reveal-controls{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
+.btn-reveal{padding:.45rem 1.1rem;border:1px solid rgba(255,255,255,.25);border-radius:20px;background:rgba(255,255,255,.1);color:#fff;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;backdrop-filter:blur(4px)}
+.btn-reveal:hover:not(:disabled){background:rgba(255,255,255,.2);transform:scale(1.05)}
+.btn-reveal:disabled{opacity:.3;cursor:not-allowed}
+.btn-reveal.done{border-color:var(--gold);color:var(--gold);opacity:.6}
+.btn-newdeal{background:rgba(35,134,54,.5);border-color:var(--green)}
+.btn-newdeal:hover:not(:disabled){background:rgba(35,134,54,.7)}
+.game-area{max-width:700px;margin:.8rem auto 0;padding:0 1rem 2rem}
+.game-card{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;overflow:hidden;animation:slideUp .5s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.game-card-header{padding:1.2rem 1.5rem .7rem;border-bottom:1px solid var(--border)}
+.category-badge{display:inline-block;padding:.2rem .65rem;border-radius:12px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:.5rem}
+.cat-classic{background:#1a3a2a;color:#3fb950}.cat-wildcard{background:#3a2a1a;color:var(--gold)}.cat-crazy{background:#3a1a2a;color:#f778ba}.cat-party{background:#1a2a3a;color:#58a6ff}
+.game-name{font-size:1.55rem;font-weight:900;margin-bottom:.15rem}
+.game-players{color:var(--text-dim);font-size:.85rem}
+.game-desc{padding:1rem 1.5rem;font-size:.98rem;line-height:1.5;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02)}
+.game-rules{padding:1rem 1.5rem}
+.game-rules h3{font-size:.72rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);margin-bottom:.6rem}
+.game-rules ol{padding-left:1.2rem}
+.game-rules li{padding:.25rem 0;line-height:1.4;font-size:.9rem}
+.game-rules li::marker{color:var(--text-dim)}
+.wild-badge{margin:0 1.5rem 1rem;padding:.6rem 1rem;background:linear-gradient(135deg,#2a1f0a,#1f2a0a);border:1px solid #5a4a1a;border-radius:10px}
+.wild-badge .label{font-size:.68rem;text-transform:uppercase;letter-spacing:1px;color:var(--gold);font-weight:700}
+.wild-badge .value{font-size:.9rem}
+.twist-banner{margin:0 1.5rem 1rem;padding:.8rem 1rem;background:linear-gradient(135deg,#2a0a2a,#1a0a2a);border:1px solid #6a3a8a;border-radius:10px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(163,113,247,.2)}50%{box-shadow:0 0 15px 2px rgba(163,113,247,.15)}}
+.twist-banner .twist-name{font-weight:700;font-size:.92rem;margin-bottom:.2rem;color:var(--purple)}
+.twist-banner .twist-effect{font-size:.82rem;color:#caa6f7;line-height:1.4}
+.shuffle-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;justify-content:center;align-items:center;flex-direction:column;gap:1.5rem}
+.shuffle-overlay.active{display:flex}
+.shuffle-cards{font-size:5rem;animation:shuffleSpin .8s ease-in-out}
+@keyframes shuffleSpin{0%{transform:rotateY(0) scale(.5);opacity:0}50%{transform:rotateY(180deg) scale(1.2);opacity:1}100%{transform:rotateY(360deg) scale(1);opacity:1}}
+.shuffle-text{font-size:1.2rem;color:var(--gold);font-weight:600;letter-spacing:3px}
+.welcome{text-align:center;padding:3rem 2rem;color:var(--text-dim)}
+.welcome .big-icon{font-size:3.5rem;margin-bottom:.6rem}.welcome p{font-size:1rem;margin-bottom:.4rem}.welcome .hint{font-size:.85rem;margin-top:.6rem;opacity:.7}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;justify-content:center;align-items:center;padding:1rem}
+.modal-overlay.active{display:flex}
+.modal{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;padding:1.5rem}
+.modal h2{margin-bottom:1rem;font-size:1.2rem}
+.modal .close-btn{float:right;background:none;border:none;color:var(--text-dim);font-size:1.5rem;cursor:pointer}
+.hand-rank{display:flex;align-items:center;padding:.4rem 0;border-bottom:1px solid var(--border);gap:.8rem}
+.hand-rank:last-child{border-bottom:none}
+.hand-rank .rank-num{width:26px;height:26px;background:var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0}
+.hand-rank .rank-name{font-weight:600;font-size:.92rem}
+.hand-rank .rank-example{color:var(--text-dim);font-size:.78rem}
+.rank-special{color:var(--gold)}
+.stats-panel{display:none;max-width:700px;margin:0 auto;padding:0 1rem 2rem}.stats-panel.active{display:block}
+.stats-card{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:1.5rem}
+.stats-card h3{font-size:1rem;margin-bottom:.8rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.stat-bar{display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem}
+.stat-bar .stat-label{width:100px;font-size:.85rem;font-weight:600;text-align:right}
+.stat-bar .bar-track{flex:1;height:20px;background:#21262d;border-radius:6px;overflow:hidden}
+.stat-bar .bar-fill{height:100%;border-radius:6px;transition:width .6s ease;display:flex;align-items:center;padding-left:8px;font-size:.75rem;font-weight:700;min-width:24px}
+.bar-classic{background:var(--green)}.bar-wildcard{background:var(--gold);color:#000}.bar-crazy{background:#f778ba;color:#000}.bar-party{background:var(--blue)}
+.history-list{margin-top:1.2rem}
+.history-item{display:flex;align-items:center;gap:.75rem;padding:.4rem 0;border-bottom:1px solid var(--border)}
+.history-item:last-child{border-bottom:none}
+.history-round{width:32px;height:32px;background:#21262d;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0}
+.history-name{font-weight:600}.history-cat{font-size:.8rem;color:var(--text-dim)}
+.all-games-panel{display:none;max-width:700px;margin:0 auto;padding:0 1rem 2rem}.all-games-panel.active{display:block}
+.games-section{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:1.25rem 1.5rem;margin-bottom:1rem}
+.games-section h3{font-size:.85rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);margin-bottom:.75rem;font-weight:700}
+.game-list-item{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.92rem}
+.game-list-item:last-child{border-bottom:none}
+.game-list-item .players-tag{font-size:.78rem;color:var(--text-dim);background:#21262d;padding:.15rem .5rem;border-radius:8px}
+@media(max-width:600px){.header h1{font-size:1.4rem}.controls{gap:.3rem}.btn{padding:.42rem .55rem;font-size:.75rem}.btn-primary{padding:.55rem .9rem;font-size:.88rem}.game-name{font-size:1.2rem}.card-slot{width:56px;height:80px}.card-center{font-size:1.4rem}.card-rank-top,.card-rank-bottom{font-size:.65rem}.card-suit-top,.card-suit-bottom{font-size:.5rem}.card-suit-top{top:13px}.card-suit-bottom{bottom:13px}.community-cards{gap:.35rem}.felt{padding:1rem .6rem;border-radius:50px}}
 </style>
 </head>
 <body>
-
-<!-- HEADER -->
 <div class="header">
-  <h1>🃏 POKER GAME MACHINE</h1>
-  <div class="suits">
-    <span class="suit-black">♠</span>
-    <span class="suit-red">♥</span>
-    <span class="suit-red">♦</span>
-    <span class="suit-black">♣</span>
-  </div>
+  <h1>&#x1F0CF; POKER GAME MACHINE</h1>
+  <div class="suits"><span class="suit-black">&#x2660;</span> <span class="suit-red">&#x2665;</span> <span class="suit-red">&#x2666;</span> <span class="suit-black">&#x2663;</span></div>
 </div>
-
-<!-- CONTROLS -->
 <div class="controls">
-  <button class="btn btn-primary" id="btnNext" onclick="nextRound()">🎰 Next Round</button>
-  <button class="btn" id="btnClassic" onclick="pickCategory('Classic')">🏛️ Classic</button>
-  <button class="btn" id="btnWild" onclick="pickCategory('Wild Card')">🃏 Wild</button>
-  <button class="btn" id="btnCrazy" onclick="pickCategory('Crazy')">🤪 Crazy</button>
-  <button class="btn" id="btnRankings" onclick="toggleRankings()">📋 Rankings</button>
-  <button class="btn" id="btnStats" onclick="toggleStats()">📊 Stats</button>
-  <button class="btn" id="btnAllGames" onclick="toggleAllGames()">📚 All Games</button>
+  <button class="btn btn-primary" onclick="nextRound()">&#x1F3B0; Next Round</button>
+  <button class="btn" onclick="pickCategory('Classic')">&#x1F3DB;&#xFE0F; Classic</button>
+  <button class="btn" onclick="pickCategory('Wild Card')">&#x1F0CF; Wild</button>
+  <button class="btn" onclick="pickCategory('Crazy')">&#x1F92A; Crazy</button>
+  <button class="btn" onclick="pickCategory('Party')">&#x1F389; Party</button>
+  <button class="btn" onclick="toggleRankings()">&#x1F4CB; Rankings</button>
+  <button class="btn" onclick="toggleStats()">&#x1F4CA; Stats</button>
+  <button class="btn" onclick="toggleAllGames()">&#x1F4DA; All Games</button>
 </div>
-
-<!-- ROUND BADGE -->
-<div class="round-badge" id="roundBadge" style="display:none">
-  <span>Round <strong id="roundNum">0</strong></span>
-</div>
-
-<!-- GAME DISPLAY AREA -->
-<div class="game-area" id="gameArea">
-  <div class="welcome" id="welcome">
-    <div class="big-icon">🃏</div>
-    <p><strong>Ready to play?</strong></p>
-    <p>Hit <strong>"Next Round"</strong> to pick a random poker game!</p>
-    <div class="hint">Or choose a category: Classic, Wild Card, or Crazy</div>
+<div class="round-badge" id="roundBadge" style="display:none"><span>Round <strong id="roundNum">0</strong></span></div>
+<div class="table-area" id="tableArea">
+  <div class="felt">
+    <div class="table-label">Community Cards</div>
+    <div class="community-cards" id="communityCards"></div>
+    <div class="reveal-controls" id="revealControls"></div>
   </div>
 </div>
-
-<!-- STATS PANEL -->
-<div class="stats-panel" id="statsPanel">
-  <div class="stats-card" id="statsContent"></div>
+<div class="game-area" id="gameArea">
+  <div class="welcome">
+    <div class="big-icon">&#x1F0CF;</div>
+    <p><strong>Ready to play?</strong></p>
+    <p>Hit <strong>"Next Round"</strong> to pick a poker variant!</p>
+    <p style="margin-top:.4rem">5 community cards dealt face-down every round.</p>
+    <div class="hint">Reveal: Flop (3) &#x2192; Turn (1) &#x2192; River (1) &nbsp;|&nbsp; Keys: Space/N, F, T, R</div>
+  </div>
 </div>
-
-<!-- ALL GAMES PANEL -->
+<div class="stats-panel" id="statsPanel"><div class="stats-card" id="statsContent"></div></div>
 <div class="all-games-panel" id="allGamesPanel"></div>
-
-<!-- SHUFFLE OVERLAY -->
 <div class="shuffle-overlay" id="shuffleOverlay">
-  <div class="shuffle-cards" id="shuffleEmoji">🃏</div>
+  <div class="shuffle-cards" id="shuffleEmoji">&#x1F0CF;</div>
   <div class="shuffle-text">SHUFFLING...</div>
 </div>
-
-<!-- HAND RANKINGS MODAL -->
 <div class="modal-overlay" id="rankingsModal" onclick="if(event.target===this)toggleRankings()">
   <div class="modal">
-    <button class="close-btn" onclick="toggleRankings()">✕</button>
-    <h2>🏆 Hand Rankings</h2>
-    <div class="hand-rank">
-      <div class="rank-num rank-special">★</div>
-      <div><span class="rank-name rank-special">Five of a Kind</span><br><span class="rank-example">With wilds only — beats everything!</span></div>
-    </div>
-    <div class="hand-rank">
-      <div class="rank-num">1</div>
-      <div><span class="rank-name">Royal Flush</span><br><span class="rank-example">A K Q J 10 — same suit</span></div>
-    </div>
-    <div class="hand-rank">
-      <div class="rank-num">2</div>
-      <div><span class="rank-name">Straight Flush</span><br><span class="rank-example">5 6 7 8 9 — same suit</span></div>
-    </div>
-    <div class="hand-rank">
-      <div class="rank-num">3</div>
-      <div><span class="rank-name">Four of a Kind</span><br><span class="rank-example">K K K K 3</span></div>
-    </div>
-    <div class="hand-rank">
-      <div class="rank-num">4</div>
-      <div><span class="rank-name">Full House</span><br><span class="rank-example">J J J 5 5</span></div>
-    </div>
-    <div class="hand-rank">
-      <div class="rank-num">5</div>
-      <div><span class="rank-name">Flush</span><br><span class="rank-example">2 5 7 J A — same suit</span></div>
-    </div>
-    <div class="hand-rank">
-      <div class="rank-num">6</div>
-      <div><span class="rank-name">Straight</span><br><span class="rank-example">3 4 5 6 7</span></div>
-    </div>
-    <div class="hand-rank">
-      <div class="rank-num">7</div>
-      <div><span class="rank-name">Three of a Kind</span><br><span class="rank-example">8 8 8 Q 2</span></div>
-    </div>
-    <div class="hand-rank">
-      <div class="rank-num">8</div>
-      <div><span class="rank-name">Two Pair</span><br><span class="rank-example">A A 9 9 K</span></div>
-    </div>
-    <div class="hand-rank">
-      <div class="rank-num">9</div>
-      <div><span class="rank-name">One Pair</span><br><span class="rank-example">10 10 5 3 J</span></div>
-    </div>
-    <div class="hand-rank">
-      <div class="rank-num">10</div>
-      <div><span class="rank-name">High Card</span><br><span class="rank-example">A Q 9 6 3</span></div>
-    </div>
+    <button class="close-btn" onclick="toggleRankings()">&#x2715;</button>
+    <h2>&#x1F3C6; Hand Rankings</h2>
+    <div class="hand-rank"><div class="rank-num rank-special">&#x2605;</div><div><span class="rank-name rank-special">Five of a Kind</span><br><span class="rank-example">With wilds only - beats everything!</span></div></div>
+    <div class="hand-rank"><div class="rank-num">1</div><div><span class="rank-name">Royal Flush</span><br><span class="rank-example">A K Q J 10 - same suit</span></div></div>
+    <div class="hand-rank"><div class="rank-num">2</div><div><span class="rank-name">Straight Flush</span><br><span class="rank-example">5 6 7 8 9 - same suit</span></div></div>
+    <div class="hand-rank"><div class="rank-num">3</div><div><span class="rank-name">Four of a Kind</span><br><span class="rank-example">K K K K 3</span></div></div>
+    <div class="hand-rank"><div class="rank-num">4</div><div><span class="rank-name">Full House</span><br><span class="rank-example">J J J 5 5</span></div></div>
+    <div class="hand-rank"><div class="rank-num">5</div><div><span class="rank-name">Flush</span><br><span class="rank-example">2 5 7 J A - same suit</span></div></div>
+    <div class="hand-rank"><div class="rank-num">6</div><div><span class="rank-name">Straight</span><br><span class="rank-example">3 4 5 6 7</span></div></div>
+    <div class="hand-rank"><div class="rank-num">7</div><div><span class="rank-name">Three of a Kind</span><br><span class="rank-example">8 8 8 Q 2</span></div></div>
+    <div class="hand-rank"><div class="rank-num">8</div><div><span class="rank-name">Two Pair</span><br><span class="rank-example">A A 9 9 K</span></div></div>
+    <div class="hand-rank"><div class="rank-num">9</div><div><span class="rank-name">One Pair</span><br><span class="rank-example">10 10 5 3 J</span></div></div>
+    <div class="hand-rank"><div class="rank-num">10</div><div><span class="rank-name">High Card</span><br><span class="rank-example">A Q 9 6 3</span></div></div>
   </div>
 </div>
 
 <script>
-// ── GAME DATA ──
-const CLASSIC_GAMES = [
-  { name:"Texas Hold'em", category:"Classic", players:"2-10",
-    description:"2 hole cards + 5 community cards. Best 5-card hand wins.",
-    rules:["Each player gets 2 face-down cards","5 community cards dealt: Flop (3), Turn (1), River (1)","Betting rounds after each deal","Best 5-card combination wins"]},
-  { name:"5-Card Draw", category:"Classic", players:"2-6",
-    description:"Draw poker — get 5 cards, discard and redraw to improve.",
-    rules:["Each player gets 5 face-down cards","One round of betting","Players may discard up to 3 cards and draw new ones","Final round of betting, then showdown"]},
-  { name:"7-Card Stud", category:"Classic", players:"2-8",
-    description:"No community cards. 7 cards dealt over multiple rounds.",
-    rules:["2 face-down + 1 face-up card to start","4 more cards dealt one at a time (3 up, 1 down)","Betting after each card","Best 5-card hand from your 7 cards wins"]},
-  { name:"Omaha Hi", category:"Classic", players:"2-10",
-    description:"Like Hold'em but with 4 hole cards. MUST use exactly 2.",
-    rules:["Each player gets 4 hole cards","5 community cards (Flop, Turn, River)","MUST use exactly 2 hole cards + 3 community cards","Best 5-card hand wins"]},
-  { name:"Omaha Hi-Lo", category:"Classic", players:"2-10",
-    description:"Omaha with a split pot — best high AND best low hand share.",
-    rules:["Same as Omaha but pot is split","Best HIGH hand gets half the pot","Best LOW hand (8 or lower qualifier) gets the other half","If no low qualifies, high hand takes all"]},
+// DECK
+const SUITS=[{s:"\u2660",c:"black"},{s:"\u2665",c:"red"},{s:"\u2666",c:"red"},{s:"\u2663",c:"black"}];
+const RANKS=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+function buildDeck(jokers){const d=[];for(const su of SUITS)for(const r of RANKS)d.push({rank:r,suit:su.s,color:su.c});if(jokers){d.push({rank:"\u{1F0CF}",suit:"",color:"joker",isJoker:true});d.push({rank:"\u{1F0CF}",suit:"",color:"joker",isJoker:true})}return d}
+function shuffleArr(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function dealCommunity(jokers){return shuffleArr(buildDeck(jokers)).slice(0,5)}
+function cardBackHTML(){return '<div class="card-back"><div class="card-back-pattern">\u{1F0A0}</div></div>'}
+function cardFrontHTML(c){
+  if(c.isJoker)return '<div class="card-front joker-card"><span class="card-rank-top">J</span><span class="card-suit-top">\u{1F0CF}</span><span class="card-center">\u{1F0CF}</span><span class="card-rank-bottom">J</span><span class="card-suit-bottom">\u{1F0CF}</span></div>';
+  const cl=c.color==="red"?"red":"black";
+  return '<div class="card-front '+cl+'"><span class="card-rank-top">'+c.rank+'</span><span class="card-suit-top">'+c.suit+'</span><span class="card-center">'+c.suit+'</span><span class="card-rank-bottom">'+c.rank+'</span><span class="card-suit-bottom">'+c.suit+'</span></div>';
+}
+
+// GAME DATA - ALL GAMES USE 5 COMMUNITY CARDS (3-1-1 REVEAL)
+const CLASSIC_GAMES=[
+  {name:"Texas Hold'em",category:"Classic",players:"2-10",jokers:false,description:"The king of poker. 2 hole cards + 5 community (Flop 3, Turn 1, River 1).",rules:["Each player gets 2 face-down hole cards","Flop: reveal 3 community cards, then bet","Turn: reveal 1 more, then bet","River: reveal the last, final bet","Best 5-card hand using any combo of hole + community wins"]},
+  {name:"Omaha Hi",category:"Classic",players:"2-10",jokers:false,description:"4 hole cards but you MUST use exactly 2 + 3 community.",rules:["Each player gets 4 hole cards","Flop (3) \u2192 Turn (1) \u2192 River (1)","MUST use exactly 2 hole cards + exactly 3 community","More hole cards = more possibilities = bigger hands!","Bet after each community reveal"]},
+  {name:"Omaha Hi-Lo",category:"Classic",players:"2-10",jokers:false,description:"Omaha with split pot - best HIGH and best LOW share!",rules:["4 hole cards, must use exactly 2 + 3 community","Pot is SPLIT: half for best high, half for best low","Low hand must qualify: all 5 cards 8 or below","No low qualifier? High hand scoops the whole pot","Aces count as low AND high"]},
+  {name:"6+ Short Deck",category:"Classic",players:"2-9",jokers:false,description:"All 2s-5s removed! Only 6 through Ace. Higher action!",rules:["Deck has only 6-A (36 cards instead of 52)","2 hole cards + 5 community (3-1-1) like Hold'em","Flush beats Full House (harder to make)","Three of a Kind beats Straight","A-6-7-8-9 is the lowest straight"]},
+  {name:"Pineapple",category:"Classic",players:"2-10",jokers:false,description:"3 hole cards but discard 1 BEFORE the Flop!",rules:["Each player gets 3 hole cards","Look at cards, discard 1 BEFORE the Flop","Play like Hold'em with your 2 remaining cards","Flop (3) \u2192 Turn (1) \u2192 River (1)","Best 5-card hand wins"]},
+  {name:"Crazy Pineapple",category:"Classic",players:"2-10",jokers:false,description:"3 hole cards - discard 1 AFTER the Flop! More info = trickier.",rules:["Each player gets 3 hole cards","Flop is revealed - bet with all 3 hole cards","THEN discard 1 hole card","Turn and River play out normally","Best 5 from 2 hole + community wins"]},
+  {name:"Lazy Pineapple",category:"Classic",players:"2-10",jokers:false,description:"3 hole cards - keep ALL 3 until showdown! Use best 2.",rules:["Each player gets 3 hole cards and KEEPS all 3","Flop (3) \u2192 Turn (1) \u2192 River (1) with bets","At showdown, choose your best 2 hole cards","Combine with 3 community for best hand","Extra hole card = extra potential"]},
+  {name:"5-Card PLO",category:"Classic",players:"2-9",jokers:false,description:"5 hole cards! Must use exactly 2 + 3 community. Pot limit.",rules:["Each player gets 5 hole cards","5 community: Flop (3) \u2192 Turn (1) \u2192 River (1)","Must use exactly 2 hole + 3 community","Pot-limit betting (max bet = pot size)","Insane possibilities - expect monster hands!"]},
+  {name:"Double Board Hold'em",category:"Classic",players:"2-10",jokers:false,description:"TWO sets of community cards! Two boards, pot split!",rules:["Each player gets 2 hole cards","TWO separate boards of 5 community cards each","Both boards reveal Flop (3) \u2192 Turn (1) \u2192 River (1)","Half pot for best hand on Board 1","Other half for best hand on Board 2"]},
 ];
 
-const WILD_CARD_GAMES = [
-  { name:"Jokers Wild Draw", category:"Wild Card", players:"2-6",
-    description:"5-Card Draw with both Jokers in the deck as WILD cards!",
-    rules:["Both Jokers are added to the deck (54 cards)","Jokers can represent ANY card","5-Card Draw rules otherwise apply","Five of a Kind is possible and beats a Royal Flush!"],
-    wild:"🃏 Both Jokers"},
-  { name:"Deuces Wild", category:"Wild Card", players:"2-8",
-    description:"All 2s are wild! Any game variant — 2s become anything you need.",
-    rules:["All four 2s are WILD cards","Play as 7-Card Stud or 5-Card Draw","2s can be any card to complete your best hand","Five of a Kind beats everything!"],
-    wild:"🂢 All four 2s"},
-  { name:"One-Eyed Jacks Wild", category:"Wild Card", players:"2-8",
-    description:"The Jack of Spades and Jack of Hearts are wild!",
-    rules:["J♠ and J♥ (one-eyed jacks) are WILD","Play as 5-Card Draw or 7-Card Stud","Only 2 wild cards in the deck — rare and powerful","Standard hand rankings with Five of a Kind on top"],
-    wild:"🂫 J♠ and J♥"},
-  { name:"Follow the Queen", category:"Wild Card", players:"2-8",
-    description:"7-Card Stud where the card after a face-up Queen becomes wild!",
-    rules:["Played as 7-Card Stud","When a Queen is dealt face-up, the NEXT face-up card's rank is wild","ALL cards of that rank become wild","If another Queen appears, the wild card changes!","If the last up-card is a Queen, there are no wilds"],
-    wild:"👑 Changes dynamically!"},
-  { name:"Kings & Little Ones", category:"Wild Card", players:"2-6",
-    description:"Kings are wild, AND your lowest card is wild too!",
-    rules:["All Kings are WILD","Your personal lowest-ranked card is ALSO wild for you","5-Card Draw format","Yes, this means lots of wild cards — embrace the chaos!"],
-    wild:"👑 Kings + your lowest card"},
+const WILD_CARD_GAMES=[
+  {name:"Jokers Wild Hold'em",category:"Wild Card",players:"2-10",jokers:true,description:"Hold'em with both Jokers in the deck - they're WILD!",rules:["2 hole cards + 5 community (54-card deck)","Jokers are WILD - represent ANY card","Community Joker = wild for EVERYONE","Five of a Kind beats Royal Flush!","Flop (3) \u2192 Turn (1) \u2192 River (1)"],wild:"\u{1F0CF} Both Jokers"},
+  {name:"Deuces Wild Hold'em",category:"Wild Card",players:"2-10",jokers:false,description:"All 2s are wild! Community 2s are wild for everyone!",rules:["2 hole cards + 5 community cards","All four 2s are WILD - any card","Community 2 is wild for ALL players","Five of a Kind beats everything!","Flop (3) \u2192 Turn (1) \u2192 River (1)"],wild:"\u{1F0A2} All four 2s"},
+  {name:"One-Eyed Jacks Wild",category:"Wild Card",players:"2-10",jokers:false,description:"J\u2660 and J\u2665 (the one-eyed jacks) are wild!",rules:["2 hole cards + 5 community","J\u2660 and J\u2665 are WILD (only 2 in deck!)","Very rare - huge advantage","Community one-eyed Jack = wild for everyone","Flop (3) \u2192 Turn (1) \u2192 River (1)"],wild:"\u{1F0AB} J\u2660 and J\u2665"},
+  {name:"Follow the Queen",category:"Wild Card",players:"2-10",jokers:false,description:"When a Queen appears in community, NEXT card's rank becomes wild!",rules:["2 hole cards + 5 community (3-1-1)","When a Queen is revealed, WATCH OUT","NEXT community card's rank = WILD everywhere","Another Queen later? Wild rank changes!","Queen as last card = no wilds!"],wild:"\u{1F451} Dynamic!"},
+  {name:"Kings & Little Ones",category:"Wild Card",players:"2-10",jokers:false,description:"Kings are wild for everyone. Your lowest card is ALSO wild for you!",rules:["2 hole cards + 5 community (3-1-1)","All Kings are WILD for everyone","YOUR personally lowest card is wild for YOU only","Everyone has different personal wilds!","Community Kings = wild for all"],wild:"\u{1F451} Kings + your lowest"},
+  {name:"Aces & Eights Wild",category:"Wild Card",players:"2-10",jokers:false,description:"The Dead Man's Hand - Aces and 8s are wild!",rules:["2 hole cards + 5 community (3-1-1)","All Aces and all 8s are WILD","That's 8 wild cards in the deck!","Community Ace or 8 = wild for everyone","Expect monster hands!"],wild:"\u{1F480} Aces & 8s"},
+  {name:"Suicide King Special",category:"Wild Card",players:"2-10",jokers:false,description:"K\u2665 (suicide king) counts as TWO wild cards!",rules:["2 hole cards + 5 community (3-1-1)","K\u2665 counts as TWO wild cards","All other Kings are regular wild","K\u2665 in community = double wild for everyone!","Massive advantage if you hold it"],wild:"\u{1F5E1} K\u2665 = double wild"},
+  {name:"Sevens Wild",category:"Wild Card",players:"2-10",jokers:true,description:"Lucky 7s are wild PLUS Jokers! Maximum chaos!",rules:["2 hole cards + 5 community (54-card deck)","All four 7s are WILD","Both Jokers are ALSO wild","6 wild cards total!","Flop (3) \u2192 Turn (1) \u2192 River (1)"],wild:"\u{1F3B0} 7s + Jokers"},
 ];
 
-const CRAZY_GAMES = [
-  { name:"Blind Man's Bluff", category:"Crazy", players:"2-10",
-    description:"You can see EVERYONE's card except your own!",
-    rules:["Each player gets 1 card — hold it on your forehead!","You CANNOT look at your own card","You CAN see everyone else's cards","Bet based on what you see — highest card wins","Jokers added: Joker on forehead = automatic win!"],
-    wild:"🃏 Joker = auto-win"},
-  { name:"Guts", category:"Crazy", players:"3-10",
-    description:"Quick and brutal — are you IN or OUT?",
-    rules:["Each player gets 3 cards (or 2 cards variant)","Everyone simultaneously declares IN or OUT","Best hand among 'IN' players wins the pot","ALL losing 'IN' players must MATCH the pot!","Repeat until only one player goes 'IN'","Jokers are wild if added to the deck!"],
-    wild:"🃏 Jokers wild (optional)"},
-  { name:"Anaconda (Pass the Trash)", category:"Crazy", players:"4-7",
-    description:"Pass your worst cards to your neighbor!",
-    rules:["Each player gets 7 cards","Pass 3 cards to the left, then 2 to the left, then 1","After all passes, select your best 5 cards","Players reveal cards one at a time with betting rounds","Best 5-card hand wins"]},
-  { name:"Baseball", category:"Crazy", players:"2-8",
-    description:"7-Card Stud with 3s and 9s wild — but there's a catch!",
-    rules:["Played as 7-Card Stud","All 3s and 9s are WILD","BUT a face-up 3 means you must match the pot or fold!","A face-up 4 gets you an extra card immediately","3 strikes (folds) and you're OUT of the game session!"],
-    wild:"⚾ 3s and 9s"},
-  { name:"Indian Poker", category:"Crazy", players:"2-10",
-    description:"One card on your forehead — bluff big or go home!",
-    rules:["Each player gets exactly 1 card","Place it on your forehead WITHOUT looking","One round of betting — go all in or fold!","Highest card wins (Ace high)","Add Jokers: they beat everything!"],
-    wild:"🃏 Jokers beat everything"},
-  { name:"The Hurricane", category:"Crazy", players:"2-10",
-    description:"Only 2 cards! Fast, furious, and pure gambling!",
-    rules:["Each player gets 2 cards face-down","One round of betting","Best 2-card hand wins (pair > high card)","Pair of Aces is unbeatable… unless someone has Joker + Ace!","Both Jokers in the deck — Jokers are wild"],
-    wild:"🃏 Both Jokers"},
-  { name:"Screw Your Neighbor", category:"Crazy", players:"3-10",
-    description:"One card, one decision — swap or keep?",
-    rules:["Everyone gets 1 face-down card","Going clockwise, you may KEEP or SWAP with the next player","The player to your left MUST swap... unless they have a King!","Kings block swaps — King holders knock the table to reveal","Lowest card after all swaps loses and puts a chip in the pot","Last player with chips wins everything!"]},
+const CRAZY_GAMES=[
+  {name:"Blind Man's Bluff",category:"Crazy",players:"2-10",jokers:true,description:"Hold card on forehead - everyone sees yours except you!",rules:["Each player gets 1 card on forehead - no peeking!","5 community cards revealed (3-1-1)","You see everyone else's but NOT yours","Bet based on what you see","Joker on forehead = automatic win!"],wild:"\u{1F0CF} Joker = auto-win"},
+  {name:"Baseball",category:"Crazy",players:"2-10",jokers:false,description:"3s and 9s are wild! But community 3 costs everyone extra!",rules:["2 hole cards + 5 community (3-1-1)","All 3s and 9s are WILD","Community 3 = everyone antes 1 extra chip!","Community 4 = everyone draws 1 bonus card","Three folds in session = you're OUT!"],wild:"\u26BE 3s and 9s"},
+  {name:"The Wheel of Death",category:"Crazy",players:"2-10",jokers:false,description:"After the River, lowest hand must match the pot or fold!",rules:["2 hole cards + 5 community (3-1-1) normal play","After River showdown, LOWEST hand is punished","Loser must MATCH the pot or fold out of session","If they match, that money carries to next round","Creates massive pots and real tension!"]},
+  {name:"Burn & Turn",category:"Crazy",players:"2-10",jokers:false,description:"After each reveal, you can BURN and replace 1 hole card!",rules:["2 hole cards + 5 community (3-1-1)","After Flop: may discard 1 hole card, draw new","After Turn: same option again","After River: NO more swaps, showdown","Constantly improving your hand!"]},
+  {name:"Declare!",category:"Crazy",players:"3-10",jokers:false,description:"At showdown declare HIGH, LOW, or BOTH - guess wrong and lose!",rules:["2 hole cards + 5 community (3-1-1)","At showdown, declare: HIGH, LOW, or BOTH","HIGH: competing for best hand only","LOW: competing for worst hand only","BOTH: must win BOTH or get nothing!"]},
+  {name:"Community Swap",category:"Crazy",players:"2-10",jokers:false,description:"After the Turn, swap 1 hole card with a community card!",rules:["2 hole cards + 5 community (3-1-1)","Flop and Turn revealed normally","After Turn bet: swap 1 hole card with 1 community card","Swapped community card = your old card, visible to all!","River, final bet, showdown"]},
+  {name:"Countdown",category:"Crazy",players:"2-10",jokers:false,description:"Start with 5 hole cards! Discard 1 after each reveal.",rules:["Each player gets 5 hole cards","Flop (3) revealed \u2192 discard 1 hole card","Turn (1) revealed \u2192 discard 1 more","River (1) revealed \u2192 discard 1 more","Showdown with 2 remaining + community"]},
+  {name:"Auction Hold'em",category:"Crazy",players:"3-10",jokers:false,description:"After the Flop, auction off a 3rd hole card!",rules:["2 hole cards + 5 community (3-1-1)","Flop revealed, normal bet","Card flipped from deck - players AUCTION for it","Winner adds it as 3rd hole card (use best 2 of 3)","Turn and River continue normally"]},
+  {name:"The Bomb",category:"Crazy",players:"2-10",jokers:true,description:"One hidden community card is THE BOMB - match it and you BUST!",rules:["2 hole cards + 5 community (3-1-1)","One random community card is secretly The Bomb","Revealed with a BOMB marker at showdown","If Bomb's RANK matches your hole card - you BUST!","Jokers are wild AND immune to the Bomb"],wild:"\u{1F4A3} + \u{1F0CF}"},
 ];
 
-const FUN_TWISTS = [
-  { name:"🔥 FIRE ROUND", effect:"Lowest hand at showdown must do a dare chosen by the winner!" },
-  { name:"💰 DOUBLE STAKES", effect:"All bets are doubled this round. Go big or go home!" },
-  { name:"🔄 REVERSE HAND", effect:"WORST hand wins! Lowest possible hand takes the pot!" },
-  { name:"🎭 BLUFF MASTER", effect:"Before showdown, each player must make one ridiculous bluff claim. Best poker face gets 5 bonus chips!" },
-  { name:"⏱️ SPEED ROUND", effect:"Only 10 seconds per decision! Hesitate and you auto-fold!" },
-  { name:"🤫 SILENT ROUND", effect:"No talking! All bets must be done with chips only. Any word = 2 chip penalty!" },
-  { name:"🎲 LUCKY CARD", effect:"Before dealing, flip one card from the deck — anyone holding that rank gets 3 bonus chips!" },
-  { name:"👑 ROYALTY TAX", effect:"If you win with a face card (J/Q/K), you must pay 1 chip back to each losing player!" },
-  { name:"🃏 JOKER BOUNTY", effect:"If you're dealt a Joker face-up, everyone else instantly pays you 1 chip!" },
-  { name:"🎰 ALL-IN DARE", effect:"If anyone goes all-in and LOSES, they must tell an embarrassing story!" },
-  { name:"🔀 MUSICAL CHAIRS", effect:"After the deal, everyone shifts one seat to the left and plays the hand they find!" },
-  { name:"🤝 TEAM ROUND", effect:"Pair up! Teammates combine their best cards to make the ultimate hand!" },
-  { name:"🎯 BULLSEYE BET", effect:"Before the hand, predict your hand rank. Correct prediction = double your winnings!" },
-  { name:"🪞 MIRROR ROUND", effect:"Your hole cards are placed face-UP for everyone to see. Community cards are face-DOWN!" },
+const PARTY_GAMES=[
+  {name:"Truth or Bet",category:"Party",players:"3-10",jokers:false,description:"After each reveal, worst visible hand answers a question or doubles bet!",rules:["2 hole cards + 5 community (3-1-1)","After each reveal, worst showing hand chooses: TRUTH or BET","Truth: answer a question honestly","Bet: double your current bet","Hilarity between every reveal stage"]},
+  {name:"Shot Clock Poker",category:"Party",players:"2-10",jokers:false,description:"5-second shot clock on every decision! Hesitate = auto-fold!",rules:["2 hole cards + 5 community (3-1-1)","Every decision has a 5-SECOND time limit","Use a phone timer - count down!","Time's up = AUTO-FOLD, no exceptions","Pure adrenaline poker!"]},
+  {name:"Emoji Poker",category:"Party",players:"2-10",jokers:true,description:"No talking! Communicate only with expressions and gestures!",rules:["2 hole cards + 5 community (3-1-1)","ZERO talking from deal to showdown","Bet by pushing chips, raise by pointing up","Any word = 2 chip penalty","Jokers wild!"],wild:"\u{1F0CF} Both Jokers"},
+  {name:"Reverse Hold'em",category:"Party",players:"2-10",jokers:false,description:"WORST hand wins the pot! Try to make the lowest possible hand!",rules:["2 hole cards + 5 community (3-1-1)","Everything plays like normal Hold'em","BUT the WORST 5-card hand wins!","7-5-4-3-2 off-suit is the dream","Pairs, straights, flushes are BAD!"]},
+  {name:"Bounty Hold'em",category:"Party",players:"3-10",jokers:false,description:"Each player has a bounty card - knock them out for bonus chips!",rules:["2 hole cards + 5 community (3-1-1)","Each player draws a face-up BOUNTY card","Bust someone whose bounty rank is in community = +5 chips!","Bounty adds secondary targets","Normal best 5-card hand wins pot"]},
+  {name:"Mystery Card Hold'em",category:"Party",players:"2-10",jokers:false,description:"1 of your 2 hole cards is dealt face-UP for everyone!",rules:["1 hole card face-DOWN + 1 face-UP","Everyone sees one of your cards!","5 community: Flop (3) \u2192 Turn (1) \u2192 River (1)","Bluffing is harder but reading others is key","Best 5-card hand wins"]},
+  {name:"Progressive Wild",category:"Party",players:"2-10",jokers:false,description:"The wild card CHANGES with each community reveal!",rules:["2 hole cards + 5 community (3-1-1)","Pre-Flop: NO wilds","Flop: lowest community rank is wild","Turn: Turn card's rank REPLACES as new wild","River: River card's rank = FINAL wild"],wild:"\u{1F504} Changes each street!"},
+  {name:"Karma Poker",category:"Party",players:"3-10",jokers:false,description:"Winner must give 1 chip to the player of their choice!",rules:["2 hole cards + 5 community (3-1-1)","Play normal Hold'em rules","Winner takes pot BUT gifts 1 chip to any player","Creates alliances, grudges, and politics!","Social metagame makes it hilarious"]},
+  {name:"Strip a Card",category:"Party",players:"2-10",jokers:false,description:"Loser removes 1 card from the deck permanently! Deck shrinks!",rules:["2 hole cards + 5 community (3-1-1)","Standard Hold'em play","Loser removes any 1 card from deck permanently","As rounds progress, deck gets thinner!","Fewer cards = wilder odds = late-game chaos"]},
+  {name:"Double Trouble",category:"Party",players:"2-10",jokers:true,description:"Everyone gets 2 SETS of hole cards! Play 2 hands at once!",rules:["4 hole cards: 2 for Hand A, 2 for Hand B","5 community (3-1-1) shared by BOTH hands","Play two hands simultaneously","Pot split: best Hand A + best Hand B","Jokers wild in both!"],wild:"\u{1F0CF} Both Jokers"},
 ];
 
-const ALL_GAMES = [...CLASSIC_GAMES, ...WILD_CARD_GAMES, ...CRAZY_GAMES];
+const FUN_TWISTS=[
+  {name:"\u{1F525} FIRE ROUND",effect:"Lowest hand at showdown must do a dare chosen by winner!"},
+  {name:"\u{1F4B0} DOUBLE STAKES",effect:"All bets are doubled this round!"},
+  {name:"\u{1F504} REVERSE HAND",effect:"WORST hand wins! Lowest hand takes the pot!"},
+  {name:"\u{1F3AD} BLUFF MASTER",effect:"Each player makes a ridiculous bluff claim. Best poker face = 5 bonus chips!"},
+  {name:"\u23F1\uFE0F SPEED ROUND",effect:"10 seconds per decision! Hesitate = auto-fold!"},
+  {name:"\u{1F92B} SILENT ROUND",effect:"No talking! Bets with chips only. Any word = 2 chip penalty!"},
+  {name:"\u{1F3B2} LUCKY CARD",effect:"Flip one card first - anyone holding that rank gets 3 bonus chips!"},
+  {name:"\u{1F451} ROYALTY TAX",effect:"Win with a face card (J/Q/K)? Pay 1 chip back to each loser!"},
+  {name:"\u{1F0CF} JOKER BOUNTY",effect:"Joker in community? Everyone pays 1 chip to the pot!"},
+  {name:"\u{1F3B0} ALL-IN DARE",effect:"Go all-in and LOSE? Tell an embarrassing story!"},
+  {name:"\u{1F500} MUSICAL CHAIRS",effect:"After dealing, everyone shifts one seat left and plays that hand!"},
+  {name:"\u{1F91D} TEAM ROUND",effect:"Pair up! Teams combine best cards for the ultimate hand!"},
+  {name:"\u{1F3AF} BULLSEYE BET",effect:"Predict your hand rank before playing. Correct = double winnings!"},
+  {name:"\u{1FA9E} MIRROR ROUND",effect:"Hole cards face-UP! Community cards face-DOWN until reveal!"},
+  {name:"\u{1F3AA} DEALER'S CHOICE",effect:"Dealer picks any 1 community card to replace with a random new one!"},
+  {name:"\u{1F480} SUDDEN DEATH",effect:"Only 1 betting round - after the River, all bets are final!"},
+  {name:"\u{1F9CA} FREEZE",effect:"Pick 1 community card after the Flop - it stays face-down until River!"},
+  {name:"\u{1F381} GIFT EXCHANGE",effect:"After the Flop, swap 1 hole card with the player to your right!"},
+  {name:"\u{1F3F4}\u200D\u2620\uFE0F PIRATE RULES",effect:"Winner can 'steal' 1 chip from any specific player!"},
+  {name:"\u{1F32A}\uFE0F TORNADO",effect:"After the Turn, shuffle and re-deal all hole cards! Community stays."},
+];
 
-// ── STATE ──
-let roundNum = 0;
-let history = [];
-let gamesPool = shuffle([...ALL_GAMES]);
-let currentView = 'game'; // 'game' | 'stats' | 'allgames'
+const ALL_GAMES=[...CLASSIC_GAMES,...WILD_CARD_GAMES,...CRAZY_GAMES,...PARTY_GAMES];
 
-function shuffle(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
+// STATE
+let roundNum=0,history=[],gamesPool=shuffleArr([...ALL_GAMES]),currentView="game",currentCards=[],revealStage=0;
+
+function pickGame(catF){
+  if(catF){const p=ALL_GAMES.filter(g=>g.category===catF);return p[Math.floor(Math.random()*p.length)]}
+  if(!gamesPool.length)gamesPool=shuffleArr([...ALL_GAMES]);
+  let g=gamesPool.pop();
+  if(history.length&&g.name===history[history.length-1].game.name&&gamesPool.length){gamesPool.unshift(g);g=gamesPool.pop()}
+  return g;
+}
+function maybeTwist(){return Math.random()<0.45?FUN_TWISTS[Math.floor(Math.random()*FUN_TWISTS.length)]:null}
+function getCatClass(c){return c==="Classic"?"cat-classic":c==="Wild Card"?"cat-wildcard":c==="Crazy"?"cat-crazy":"cat-party"}
+function getCatIcon(c){return c==="Classic"?"\u{1F3DB}\uFE0F":c==="Wild Card"?"\u{1F0CF}":c==="Crazy"?"\u{1F92A}":"\u{1F389}"}
+
+// TABLE - 5 CARDS, FLIP 3-1-1
+function renderTable(){
+  var el=document.getElementById("communityCards");var h="";
+  for(var i=0;i<5;i++){var c=currentCards[i];var rev=(revealStage>=1&&i<3)||(revealStage>=2&&i===3)||(revealStage>=3&&i===4);
+  h+='<div class="card-slot dealing '+(rev?"revealed":"")+'" style="animation-delay:'+i*0.1+'s"><div class="card-inner">'+cardBackHTML()+cardFrontHTML(c)+'</div></div>'}
+  el.innerHTML=h;renderRevealBtns()
+}
+function renderRevealBtns(){
+  var el=document.getElementById("revealControls");
+  if(revealStage===0)el.innerHTML='<button class="btn-reveal" onclick="revealFlop()">\u{1F446} Flop (3 cards)</button>';
+  else if(revealStage===1)el.innerHTML='<button class="btn-reveal done" disabled>\u2713 Flop</button><button class="btn-reveal" onclick="revealTurn()">\u{1F446} Turn</button>';
+  else if(revealStage===2)el.innerHTML='<button class="btn-reveal done" disabled>\u2713 Flop</button><button class="btn-reveal done" disabled>\u2713 Turn</button><button class="btn-reveal" onclick="revealRiver()">\u{1F446} River</button>';
+  else el.innerHTML='<button class="btn-reveal done" disabled>\u2713 Flop</button><button class="btn-reveal done" disabled>\u2713 Turn</button><button class="btn-reveal done" disabled>\u2713 River</button><button class="btn-reveal btn-newdeal" onclick="newDeal()">\u{1F504} New Deal</button>';
+}
+function revealFlop(){revealStage=1;var s=document.querySelectorAll(".card-slot");[0,1,2].forEach(function(i,idx){setTimeout(function(){s[i].classList.add("revealed")},idx*200)});setTimeout(renderRevealBtns,700)}
+function revealTurn(){revealStage=2;document.querySelectorAll(".card-slot")[3].classList.add("revealed");setTimeout(renderRevealBtns,300)}
+function revealRiver(){revealStage=3;document.querySelectorAll(".card-slot")[4].classList.add("revealed");setTimeout(renderRevealBtns,300)}
+function newDeal(){var g=history.length?history[history.length-1].game:null;currentCards=dealCommunity(g?!!g.jokers:false);revealStage=0;renderTable()}
+
+// GAME CARD
+function showGame(game,twist){
+  showView("game");var a=document.getElementById("gameArea");
+  var h='<div class="game-card"><div class="game-card-header"><div class="category-badge '+getCatClass(game.category)+'">'+getCatIcon(game.category)+" "+game.category+'</div><div class="game-name">'+game.name+'</div><div class="game-players">\u{1F465} '+game.players+' players</div></div>';
+  h+='<div class="game-desc">'+game.description+'</div><div class="game-rules"><h3>\u{1F4CB} Rules</h3><ol>';
+  game.rules.forEach(function(r){h+="<li>"+r+"</li>"});h+="</ol></div>";
+  if(game.wild)h+='<div class="wild-badge"><div><span class="label">Wild Cards</span><br><span class="value">'+game.wild+"</span></div></div>";
+  if(twist)h+='<div class="twist-banner"><div class="twist-name">'+twist.name+'</div><div class="twist-effect">'+twist.effect+"</div></div>";
+  h+="</div>";a.innerHTML=h;
 }
 
-function pickGame(categoryFilter) {
-  let pool;
-  if (categoryFilter) {
-    pool = ALL_GAMES.filter(g => g.category === categoryFilter);
-    return pool[Math.floor(Math.random() * pool.length)];
-  }
-  if (gamesPool.length === 0) gamesPool = shuffle([...ALL_GAMES]);
-  let game = gamesPool.pop();
-  if (history.length && game.name === history[history.length-1].name && gamesPool.length) {
-    gamesPool.unshift(game);
-    game = gamesPool.pop();
-  }
-  return game;
+// ROUND FLOW
+function showShuffle(cb){
+  var o=document.getElementById("shuffleOverlay");var em=["\u{1F0A0}","\u{1F0A1}","\u{1F0A2}","\u{1F0C1}","\u{1F0D1}","\u{1F0CF}","\u{1F0AE}","\u{1F0DE}"];
+  o.classList.add("active");var i=0;
+  var iv=setInterval(function(){document.getElementById("shuffleEmoji").textContent=em[i++%em.length]},100);
+  setTimeout(function(){clearInterval(iv);o.classList.remove("active");cb()},1000);
 }
-
-function maybeTwist() {
-  return Math.random() < 0.5 ? FUN_TWISTS[Math.floor(Math.random() * FUN_TWISTS.length)] : null;
-}
-
-function getCatClass(cat) {
-  if (cat === 'Classic') return 'cat-classic';
-  if (cat === 'Wild Card') return 'cat-wildcard';
-  return 'cat-crazy';
-}
-
-function getCatIcon(cat) {
-  if (cat === 'Classic') return '🏛️';
-  if (cat === 'Wild Card') return '🃏';
-  return '🤪';
-}
-
-// ── DISPLAY ──
-function showGame(game, twist) {
-  showView('game');
-  const area = document.getElementById('gameArea');
-  let html = `<div class="game-card">`;
-  html += `<div class="game-card-header">`;
-  html += `<div class="category-badge ${getCatClass(game.category)}">${getCatIcon(game.category)} ${game.category}</div>`;
-  html += `<div class="game-name">${game.name}</div>`;
-  html += `<div class="game-players">👥 ${game.players} players</div>`;
-  html += `</div>`;
-  html += `<div class="game-desc">${game.description}</div>`;
-  html += `<div class="game-rules"><h3>📋 Rules</h3><ol>`;
-  game.rules.forEach(r => html += `<li>${r}</li>`);
-  html += `</ol></div>`;
-  if (game.wild) {
-    html += `<div class="wild-badge"><div><span class="label">Wild Cards</span><br><span class="value">${game.wild}</span></div></div>`;
-  }
-  if (twist) {
-    html += `<div class="twist-banner"><div class="twist-name">${twist.name}</div><div class="twist-effect">${twist.effect}</div></div>`;
-  }
-  html += `</div>`;
-  area.innerHTML = html;
-}
-
-function showShuffle(callback) {
-  const overlay = document.getElementById('shuffleOverlay');
-  const emojis = ['🂠','🂡','🂢','🃁','🃑','🃏','🂮','🃞'];
-  overlay.classList.add('active');
-  let i = 0;
-  const interval = setInterval(() => {
-    document.getElementById('shuffleEmoji').textContent = emojis[i % emojis.length];
-    i++;
-  }, 100);
-  setTimeout(() => {
-    clearInterval(interval);
-    overlay.classList.remove('active');
-    callback();
-  }, 1000);
-}
-
-function nextRound(categoryFilter) {
-  showShuffle(() => {
-    const game = pickGame(categoryFilter || null);
-    const twist = maybeTwist();
-    roundNum++;
-    history.push({ game, twist });
-    document.getElementById('roundBadge').style.display = '';
-    document.getElementById('roundNum').textContent = roundNum;
-    showGame(game, twist);
+function nextRound(catF){
+  showShuffle(function(){
+    var game=pickGame(catF||null);var twist=maybeTwist();
+    roundNum++;history.push({game:game,twist:twist});
+    document.getElementById("roundBadge").style.display="";
+    document.getElementById("roundNum").textContent=roundNum;
+    currentCards=dealCommunity(!!game.jokers);revealStage=0;
+    document.getElementById("tableArea").style.display="";
+    renderTable();showGame(game,twist);
   });
 }
+function pickCategory(c){nextRound(c)}
 
-function pickCategory(cat) {
-  nextRound(cat);
+// VIEWS
+function showView(v){
+  currentView=v;
+  document.getElementById("gameArea").style.display=v==="game"?"":"none";
+  document.getElementById("tableArea").style.display=(v==="game"&&roundNum>0)?"":"none";
+  document.getElementById("statsPanel").classList.toggle("active",v==="stats");
+  document.getElementById("allGamesPanel").classList.toggle("active",v==="allgames");
 }
+function toggleStats(){if(currentView==="stats"){showView("game");return}showView("stats");renderStats()}
+function toggleAllGames(){if(currentView==="allgames"){showView("game");return}showView("allgames");renderAllGames()}
+function toggleRankings(){document.getElementById("rankingsModal").classList.toggle("active")}
 
-// ── VIEW TOGGLES ──
-function showView(view) {
-  currentView = view;
-  document.getElementById('gameArea').style.display = view === 'game' ? '' : 'none';
-  document.getElementById('statsPanel').classList.toggle('active', view === 'stats');
-  document.getElementById('allGamesPanel').classList.toggle('active', view === 'allgames');
-}
-
-function toggleStats() {
-  if (currentView === 'stats') { showView('game'); return; }
-  showView('stats');
-  renderStats();
-}
-
-function toggleAllGames() {
-  if (currentView === 'allgames') { showView('game'); return; }
-  showView('allgames');
-  renderAllGames();
-}
-
-function toggleRankings() {
-  document.getElementById('rankingsModal').classList.toggle('active');
-}
-
-function renderStats() {
-  const el = document.getElementById('statsContent');
-  if (!history.length) {
-    el.innerHTML = `<h3>📊 Session Stats</h3><p style="color:var(--text-dim)">No rounds played yet. Hit "Next Round" to start!</p>`;
-    return;
-  }
-  const counts = { Classic: 0, 'Wild Card': 0, Crazy: 0 };
-  history.forEach(h => counts[h.game.category]++);
-  const max = Math.max(...Object.values(counts), 1);
-
-  let html = `<h3>📊 Session Stats — ${roundNum} Rounds Played</h3>`;
-  html += `<div style="margin-bottom:1.5rem">`;
-  [['Classic','bar-classic'],['Wild Card','bar-wildcard'],['Crazy','bar-crazy']].forEach(([cat, cls]) => {
-    const pct = (counts[cat] / max) * 100;
-    html += `<div class="stat-bar">
-      <div class="stat-label">${getCatIcon(cat)} ${cat}</div>
-      <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%">${counts[cat]}</div></div>
-    </div>`;
+function renderStats(){
+  var el=document.getElementById("statsContent");
+  if(!history.length){el.innerHTML='<h3>\u{1F4CA} Session Stats</h3><p style="color:var(--text-dim)">No rounds yet!</p>';return}
+  var counts={Classic:0,"Wild Card":0,Crazy:0,Party:0};
+  history.forEach(function(h){counts[h.game.category]++});
+  var mx=Math.max.apply(null,Object.values(counts).concat([1]));
+  var h='<h3>\u{1F4CA} Session Stats \u2014 '+roundNum+' Rounds</h3><div style="margin-bottom:1.2rem">';
+  [["Classic","bar-classic"],["Wild Card","bar-wildcard"],["Crazy","bar-crazy"],["Party","bar-party"]].forEach(function(pair){
+    var cat=pair[0],cls=pair[1];
+    h+='<div class="stat-bar"><div class="stat-label">'+getCatIcon(cat)+" "+cat+'</div><div class="bar-track"><div class="bar-fill '+cls+'" style="width:'+(counts[cat]/mx)*100+'%">'+counts[cat]+"</div></div></div>";
   });
-  html += `</div>`;
-
-  html += `<h3>🕒 History</h3><div class="history-list">`;
-  history.forEach((h, i) => {
-    html += `<div class="history-item">
-      <div class="history-round">${i+1}</div>
-      <div>
-        <div class="history-name">${h.game.name}</div>
-        <div class="history-cat">${getCatIcon(h.game.category)} ${h.game.category}${h.twist ? ' · ' + h.twist.name : ''}</div>
-      </div>
-    </div>`;
+  h+='</div><h3>\u{1F555} History</h3><div class="history-list">';
+  history.forEach(function(hi,i){
+    h+='<div class="history-item"><div class="history-round">'+(i+1)+'</div><div><div class="history-name">'+hi.game.name+'</div><div class="history-cat">'+getCatIcon(hi.game.category)+" "+hi.game.category+(hi.twist?" \u00B7 "+hi.twist.name:"")+"</div></div></div>";
   });
-  html += `</div>`;
-  el.innerHTML = html;
+  h+="</div>";el.innerHTML=h;
 }
 
-function renderAllGames() {
-  const el = document.getElementById('allGamesPanel');
-  let html = '';
-  [['🏛️ Classic', CLASSIC_GAMES], ['🃏 Wild Card', WILD_CARD_GAMES], ['🤪 Crazy', CRAZY_GAMES]].forEach(([title, games]) => {
-    html += `<div class="games-section"><h3>${title}</h3>`;
-    games.forEach(g => {
-      html += `<div class="game-list-item">
-        <span>${g.name}${g.wild ? ' <span style="opacity:0.6">(' + g.wild + ')</span>' : ''}</span>
-        <span class="players-tag">👥 ${g.players}</span>
-      </div>`;
-    });
-    html += `</div>`;
+function renderAllGames(){
+  var el=document.getElementById("allGamesPanel");var h="";
+  [["\u{1F3DB}\uFE0F Classic",CLASSIC_GAMES],["\u{1F0CF} Wild Card",WILD_CARD_GAMES],["\u{1F92A} Crazy",CRAZY_GAMES],["\u{1F389} Party",PARTY_GAMES]].forEach(function(pair){
+    var t=pair[0],games=pair[1];
+    h+='<div class="games-section"><h3>'+t+" ("+games.length+")</h3>";
+    games.forEach(function(g){
+      h+='<div class="game-list-item"><span>'+g.name+(g.wild?' <span style="opacity:.6">('+g.wild+")</span>":"")+'</span><span class="players-tag">\u{1F465} '+g.players+"</span></div>";
+    });h+="</div>";
   });
-  html += `<div style="text-align:center;padding:0.5rem;color:var(--text-dim);font-size:0.9rem">${ALL_GAMES.length} games · ${FUN_TWISTS.length} fun twists</div>`;
-  el.innerHTML = html;
+  h+='<div style="text-align:center;padding:.5rem;color:var(--text-dim);font-size:.9rem">'+ALL_GAMES.length+" games \u00B7 "+FUN_TWISTS.length+" fun twists</div>";
+  el.innerHTML=h;
 }
 
-// Keyboard shortcuts
-document.addEventListener('keydown', e => {
-  if (e.key === 'n' || e.key === 'N' || e.key === ' ') { e.preventDefault(); nextRound(); }
-  if (e.key === 'Escape') {
-    document.getElementById('rankingsModal').classList.remove('active');
-    showView('game');
-  }
+// KEYBOARD SHORTCUTS
+document.addEventListener("keydown",function(e){
+  if(e.target.tagName==="INPUT")return;
+  if(e.key==="n"||e.key==="N"||e.key===" "){e.preventDefault();nextRound()}
+  if(e.key==="f"||e.key==="F"){if(revealStage===0)revealFlop()}
+  if(e.key==="t"||e.key==="T"){if(revealStage===1)revealTurn()}
+  if(e.key==="r"||e.key==="R"){if(revealStage===2)revealRiver()}
+  if(e.key==="d"||e.key==="D"){if(revealStage===3)newDeal()}
+  if(e.key==="Escape"){document.getElementById("rankingsModal").classList.remove("active");showView("game")}
 });
 </script>
 </body>
