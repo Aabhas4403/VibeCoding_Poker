@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🃏 Poker Game Machine</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0d1117;
+    --card-bg: #161b22;
+    --border: #30363d;
+    --green: #238636;
+    --green-hover: #2ea043;
+    --gold: #f0b429;
+    --red: #da3633;
+    --blue: #388bfd;
+    --purple: #a371f7;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --accent: #f78166;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    padding: 2rem 1rem 1rem;
+    background: linear-gradient(180deg, #1a1f2e 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .header h1 {
+    font-size: 2.5rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold), var(--accent), var(--red));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 2px;
+  }
+  .header .suits {
+    font-size: 1.4rem;
+    margin-top: 0.3rem;
+    letter-spacing: 6px;
+  }
+  .suit-red { color: var(--red); }
+  .suit-black { color: var(--text); }
+
+  /* ── CONTROLS ── */
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1.5rem 1rem;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 0.7rem 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card-bg);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .btn:hover { border-color: var(--text-dim); transform: translateY(-1px); }
+  .btn-primary {
+    background: var(--green);
+    border-color: var(--green);
+    font-size: 1.1rem;
+    padding: 0.85rem 2.2rem;
+  }
+  .btn-primary:hover { background: var(--green-hover); }
+  .btn-active { border-color: var(--blue); color: var(--blue); }
+
+  /* ── ROUND COUNTER ── */
+  .round-badge {
+    text-align: center;
+    padding: 0.3rem;
+  }
+  .round-badge span {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 0.4rem 1.2rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+  }
+
+  /* ── GAME CARD ── */
+  .game-area {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 1rem 2rem;
+  }
+  .game-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    animation: slideUp 0.5s ease;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .game-card-header {
+    padding: 1.5rem 1.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .category-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.75rem;
+  }
+  .cat-classic   { background: #1a3a2a; color: #3fb950; }
+  .cat-wildcard  { background: #3a2a1a; color: var(--gold); }
+  .cat-crazy     { background: #3a1a2a; color: #f778ba; }
+
+  .game-name {
+    font-size: 1.8rem;
+    font-weight: 900;
+    margin-bottom: 0.25rem;
+  }
+  .game-players {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+  }
+  .game-desc {
+    padding: 1.25rem 1.5rem;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+
+  /* Rules list */
+  .game-rules {
+    padding: 1.25rem 1.5rem;
+  }
+  .game-rules h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    margin-bottom: 0.75rem;
+  }
+  .game-rules ol {
+    padding-left: 1.2rem;
+  }
+  .game-rules li {
+    padding: 0.35rem 0;
+    line-height: 1.5;
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+  .game-rules li::marker {
+    color: var(--text-dim);
+  }
+
+  /* Wild card badge */
+  .wild-badge {
+    margin: 0 1.5rem 1.25rem;
+    padding: 0.75rem 1rem;
+    background: linear-gradient(135deg, #2a1f0a, #1f2a0a);
+    border: 1px solid #5a4a1a;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .wild-badge .label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .wild-badge .value {
+    font-size: 0.95rem;
+  }
+
+  /* Twist banner */
+  .twist-banner {
+    margin: 0 1.5rem 1.25rem;
+    padding: 1rem;
+    background: linear-gradient(135deg, #2a0a2a, #1a0a2a);
+    border: 1px solid #6a3a8a;
+    border-radius: 10px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(163,113,247,0.2); }
+    50%      { box-shadow: 0 0 15px 2px rgba(163,113,247,0.15); }
+  }
+  .twist-banner .twist-name {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.3rem;
+    color: var(--purple);
+  }
+  .twist-banner .twist-effect {
+    font-size: 0.9rem;
+    color: #caa6f7;
+    line-height: 1.4;
+  }
+
+  /* ── SHUFFLE ANIMATION ── */
+  .shuffle-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .shuffle-overlay.active { display: flex; }
+  .shuffle-cards {
+    font-size: 5rem;
+    animation: shuffleSpin 0.8s ease-in-out;
+  }
+  @keyframes shuffleSpin {
+    0%   { transform: rotateY(0deg) scale(0.5); opacity: 0; }
+    50%  { transform: rotateY(180deg) scale(1.2); opacity: 1; }
+    100% { transform: rotateY(360deg) scale(1); opacity: 1; }
+  }
+  .shuffle-text {
+    font-size: 1.2rem;
+    color: var(--gold);
+    font-weight: 600;
+    letter-spacing: 3px;
+  }
+
+  /* ── WELCOME ── */
+  .welcome {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text-dim);
+  }
+  .welcome .big-icon { font-size: 4rem; margin-bottom: 1rem; }
+  .welcome p { font-size: 1.1rem; margin-bottom: 0.5rem; }
+  .welcome .hint { font-size: 0.9rem; margin-top: 1rem; }
+
+  /* ── HAND RANKINGS MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    max-width: 480px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 2rem;
+  }
+  .modal h2 { margin-bottom: 1.2rem; font-size: 1.3rem; }
+  .modal .close-btn {
+    float: right;
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+  .hand-rank {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+    gap: 1rem;
+  }
+  .hand-rank:last-child { border-bottom: none; }
+  .hand-rank .rank-num {
+    width: 28px;
+    height: 28px;
+    background: var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .hand-rank .rank-name { font-weight: 600; }
+  .hand-rank .rank-example { color: var(--text-dim); font-size: 0.85rem; }
+  .rank-special { color: var(--gold); }
+
+  /* ── STATS PANEL ── */
+  .stats-panel {
+    display: none;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 1rem 2rem;
+  }
+  .stats-panel.active { display: block; }
+  .stats-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+  }
+  .stats-card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+  }
+  .stat-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.6rem;
+  }
+  .stat-bar .stat-label {
+    width: 100px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: right;
+  }
+  .stat-bar .bar-track {
+    flex: 1;
+    height: 20px;
+    background: #21262d;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .stat-bar .bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.6s ease;
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    min-width: 24px;
+  }
+  .bar-classic  { background: var(--green); }
+  .bar-wildcard { background: var(--gold); color: #000; }
+  .bar-crazy    { background: #f778ba; color: #000; }
+
+  .history-list {
+    margin-top: 1.5rem;
+  }
+  .history-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .history-item:last-child { border-bottom: none; }
+  .history-round {
+    width: 36px;
+    height: 36px;
+    background: #21262d;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .history-name { font-weight: 600; }
+  .history-cat { font-size: 0.8rem; color: var(--text-dim); }
+
+  /* ── ALL GAMES LIST ── */
+  .all-games-panel {
+    display: none;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 1rem 2rem;
+  }
+  .all-games-panel.active { display: block; }
+  .games-section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .games-section h3 {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+  }
+  .game-list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.95rem;
+  }
+  .game-list-item:last-child { border-bottom: none; }
+  .game-list-item .players-tag {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    background: #21262d;
+    padding: 0.15rem 0.5rem;
+    border-radius: 8px;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .header h1 { font-size: 1.6rem; }
+    .controls { gap: 0.4rem; }
+    .btn { padding: 0.5rem 0.8rem; font-size: 0.8rem; }
+    .btn-primary { padding: 0.65rem 1.2rem; font-size: 0.95rem; }
+    .game-name { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h1>🃏 POKER GAME MACHINE</h1>
+  <div class="suits">
+    <span class="suit-black">♠</span>
+    <span class="suit-red">♥</span>
+    <span class="suit-red">♦</span>
+    <span class="suit-black">♣</span>
+  </div>
+</div>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <button class="btn btn-primary" id="btnNext" onclick="nextRound()">🎰 Next Round</button>
+  <button class="btn" id="btnClassic" onclick="pickCategory('Classic')">🏛️ Classic</button>
+  <button class="btn" id="btnWild" onclick="pickCategory('Wild Card')">🃏 Wild</button>
+  <button class="btn" id="btnCrazy" onclick="pickCategory('Crazy')">🤪 Crazy</button>
+  <button class="btn" id="btnRankings" onclick="toggleRankings()">📋 Rankings</button>
+  <button class="btn" id="btnStats" onclick="toggleStats()">📊 Stats</button>
+  <button class="btn" id="btnAllGames" onclick="toggleAllGames()">📚 All Games</button>
+</div>
+
+<!-- ROUND BADGE -->
+<div class="round-badge" id="roundBadge" style="display:none">
+  <span>Round <strong id="roundNum">0</strong></span>
+</div>
+
+<!-- GAME DISPLAY AREA -->
+<div class="game-area" id="gameArea">
+  <div class="welcome" id="welcome">
+    <div class="big-icon">🃏</div>
+    <p><strong>Ready to play?</strong></p>
+    <p>Hit <strong>"Next Round"</strong> to pick a random poker game!</p>
+    <div class="hint">Or choose a category: Classic, Wild Card, or Crazy</div>
+  </div>
+</div>
+
+<!-- STATS PANEL -->
+<div class="stats-panel" id="statsPanel">
+  <div class="stats-card" id="statsContent"></div>
+</div>
+
+<!-- ALL GAMES PANEL -->
+<div class="all-games-panel" id="allGamesPanel"></div>
+
+<!-- SHUFFLE OVERLAY -->
+<div class="shuffle-overlay" id="shuffleOverlay">
+  <div class="shuffle-cards" id="shuffleEmoji">🃏</div>
+  <div class="shuffle-text">SHUFFLING...</div>
+</div>
+
+<!-- HAND RANKINGS MODAL -->
+<div class="modal-overlay" id="rankingsModal" onclick="if(event.target===this)toggleRankings()">
+  <div class="modal">
+    <button class="close-btn" onclick="toggleRankings()">✕</button>
+    <h2>🏆 Hand Rankings</h2>
+    <div class="hand-rank">
+      <div class="rank-num rank-special">★</div>
+      <div><span class="rank-name rank-special">Five of a Kind</span><br><span class="rank-example">With wilds only — beats everything!</span></div>
+    </div>
+    <div class="hand-rank">
+      <div class="rank-num">1</div>
+      <div><span class="rank-name">Royal Flush</span><br><span class="rank-example">A K Q J 10 — same suit</span></div>
+    </div>
+    <div class="hand-rank">
+      <div class="rank-num">2</div>
+      <div><span class="rank-name">Straight Flush</span><br><span class="rank-example">5 6 7 8 9 — same suit</span></div>
+    </div>
+    <div class="hand-rank">
+      <div class="rank-num">3</div>
+      <div><span class="rank-name">Four of a Kind</span><br><span class="rank-example">K K K K 3</span></div>
+    </div>
+    <div class="hand-rank">
+      <div class="rank-num">4</div>
+      <div><span class="rank-name">Full House</span><br><span class="rank-example">J J J 5 5</span></div>
+    </div>
+    <div class="hand-rank">
+      <div class="rank-num">5</div>
+      <div><span class="rank-name">Flush</span><br><span class="rank-example">2 5 7 J A — same suit</span></div>
+    </div>
+    <div class="hand-rank">
+      <div class="rank-num">6</div>
+      <div><span class="rank-name">Straight</span><br><span class="rank-example">3 4 5 6 7</span></div>
+    </div>
+    <div class="hand-rank">
+      <div class="rank-num">7</div>
+      <div><span class="rank-name">Three of a Kind</span><br><span class="rank-example">8 8 8 Q 2</span></div>
+    </div>
+    <div class="hand-rank">
+      <div class="rank-num">8</div>
+      <div><span class="rank-name">Two Pair</span><br><span class="rank-example">A A 9 9 K</span></div>
+    </div>
+    <div class="hand-rank">
+      <div class="rank-num">9</div>
+      <div><span class="rank-name">One Pair</span><br><span class="rank-example">10 10 5 3 J</span></div>
+    </div>
+    <div class="hand-rank">
+      <div class="rank-num">10</div>
+      <div><span class="rank-name">High Card</span><br><span class="rank-example">A Q 9 6 3</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── GAME DATA ──
+const CLASSIC_GAMES = [
+  { name:"Texas Hold'em", category:"Classic", players:"2-10",
+    description:"2 hole cards + 5 community cards. Best 5-card hand wins.",
+    rules:["Each player gets 2 face-down cards","5 community cards dealt: Flop (3), Turn (1), River (1)","Betting rounds after each deal","Best 5-card combination wins"]},
+  { name:"5-Card Draw", category:"Classic", players:"2-6",
+    description:"Draw poker — get 5 cards, discard and redraw to improve.",
+    rules:["Each player gets 5 face-down cards","One round of betting","Players may discard up to 3 cards and draw new ones","Final round of betting, then showdown"]},
+  { name:"7-Card Stud", category:"Classic", players:"2-8",
+    description:"No community cards. 7 cards dealt over multiple rounds.",
+    rules:["2 face-down + 1 face-up card to start","4 more cards dealt one at a time (3 up, 1 down)","Betting after each card","Best 5-card hand from your 7 cards wins"]},
+  { name:"Omaha Hi", category:"Classic", players:"2-10",
+    description:"Like Hold'em but with 4 hole cards. MUST use exactly 2.",
+    rules:["Each player gets 4 hole cards","5 community cards (Flop, Turn, River)","MUST use exactly 2 hole cards + 3 community cards","Best 5-card hand wins"]},
+  { name:"Omaha Hi-Lo", category:"Classic", players:"2-10",
+    description:"Omaha with a split pot — best high AND best low hand share.",
+    rules:["Same as Omaha but pot is split","Best HIGH hand gets half the pot","Best LOW hand (8 or lower qualifier) gets the other half","If no low qualifies, high hand takes all"]},
+];
+
+const WILD_CARD_GAMES = [
+  { name:"Jokers Wild Draw", category:"Wild Card", players:"2-6",
+    description:"5-Card Draw with both Jokers in the deck as WILD cards!",
+    rules:["Both Jokers are added to the deck (54 cards)","Jokers can represent ANY card","5-Card Draw rules otherwise apply","Five of a Kind is possible and beats a Royal Flush!"],
+    wild:"🃏 Both Jokers"},
+  { name:"Deuces Wild", category:"Wild Card", players:"2-8",
+    description:"All 2s are wild! Any game variant — 2s become anything you need.",
+    rules:["All four 2s are WILD cards","Play as 7-Card Stud or 5-Card Draw","2s can be any card to complete your best hand","Five of a Kind beats everything!"],
+    wild:"🂢 All four 2s"},
+  { name:"One-Eyed Jacks Wild", category:"Wild Card", players:"2-8",
+    description:"The Jack of Spades and Jack of Hearts are wild!",
+    rules:["J♠ and J♥ (one-eyed jacks) are WILD","Play as 5-Card Draw or 7-Card Stud","Only 2 wild cards in the deck — rare and powerful","Standard hand rankings with Five of a Kind on top"],
+    wild:"🂫 J♠ and J♥"},
+  { name:"Follow the Queen", category:"Wild Card", players:"2-8",
+    description:"7-Card Stud where the card after a face-up Queen becomes wild!",
+    rules:["Played as 7-Card Stud","When a Queen is dealt face-up, the NEXT face-up card's rank is wild","ALL cards of that rank become wild","If another Queen appears, the wild card changes!","If the last up-card is a Queen, there are no wilds"],
+    wild:"👑 Changes dynamically!"},
+  { name:"Kings & Little Ones", category:"Wild Card", players:"2-6",
+    description:"Kings are wild, AND your lowest card is wild too!",
+    rules:["All Kings are WILD","Your personal lowest-ranked card is ALSO wild for you","5-Card Draw format","Yes, this means lots of wild cards — embrace the chaos!"],
+    wild:"👑 Kings + your lowest card"},
+];
+
+const CRAZY_GAMES = [
+  { name:"Blind Man's Bluff", category:"Crazy", players:"2-10",
+    description:"You can see EVERYONE's card except your own!",
+    rules:["Each player gets 1 card — hold it on your forehead!","You CANNOT look at your own card","You CAN see everyone else's cards","Bet based on what you see — highest card wins","Jokers added: Joker on forehead = automatic win!"],
+    wild:"🃏 Joker = auto-win"},
+  { name:"Guts", category:"Crazy", players:"3-10",
+    description:"Quick and brutal — are you IN or OUT?",
+    rules:["Each player gets 3 cards (or 2 cards variant)","Everyone simultaneously declares IN or OUT","Best hand among 'IN' players wins the pot","ALL losing 'IN' players must MATCH the pot!","Repeat until only one player goes 'IN'","Jokers are wild if added to the deck!"],
+    wild:"🃏 Jokers wild (optional)"},
+  { name:"Anaconda (Pass the Trash)", category:"Crazy", players:"4-7",
+    description:"Pass your worst cards to your neighbor!",
+    rules:["Each player gets 7 cards","Pass 3 cards to the left, then 2 to the left, then 1","After all passes, select your best 5 cards","Players reveal cards one at a time with betting rounds","Best 5-card hand wins"]},
+  { name:"Baseball", category:"Crazy", players:"2-8",
+    description:"7-Card Stud with 3s and 9s wild — but there's a catch!",
+    rules:["Played as 7-Card Stud","All 3s and 9s are WILD","BUT a face-up 3 means you must match the pot or fold!","A face-up 4 gets you an extra card immediately","3 strikes (folds) and you're OUT of the game session!"],
+    wild:"⚾ 3s and 9s"},
+  { name:"Indian Poker", category:"Crazy", players:"2-10",
+    description:"One card on your forehead — bluff big or go home!",
+    rules:["Each player gets exactly 1 card","Place it on your forehead WITHOUT looking","One round of betting — go all in or fold!","Highest card wins (Ace high)","Add Jokers: they beat everything!"],
+    wild:"🃏 Jokers beat everything"},
+  { name:"The Hurricane", category:"Crazy", players:"2-10",
+    description:"Only 2 cards! Fast, furious, and pure gambling!",
+    rules:["Each player gets 2 cards face-down","One round of betting","Best 2-card hand wins (pair > high card)","Pair of Aces is unbeatable… unless someone has Joker + Ace!","Both Jokers in the deck — Jokers are wild"],
+    wild:"🃏 Both Jokers"},
+  { name:"Screw Your Neighbor", category:"Crazy", players:"3-10",
+    description:"One card, one decision — swap or keep?",
+    rules:["Everyone gets 1 face-down card","Going clockwise, you may KEEP or SWAP with the next player","The player to your left MUST swap... unless they have a King!","Kings block swaps — King holders knock the table to reveal","Lowest card after all swaps loses and puts a chip in the pot","Last player with chips wins everything!"]},
+];
+
+const FUN_TWISTS = [
+  { name:"🔥 FIRE ROUND", effect:"Lowest hand at showdown must do a dare chosen by the winner!" },
+  { name:"💰 DOUBLE STAKES", effect:"All bets are doubled this round. Go big or go home!" },
+  { name:"🔄 REVERSE HAND", effect:"WORST hand wins! Lowest possible hand takes the pot!" },
+  { name:"🎭 BLUFF MASTER", effect:"Before showdown, each player must make one ridiculous bluff claim. Best poker face gets 5 bonus chips!" },
+  { name:"⏱️ SPEED ROUND", effect:"Only 10 seconds per decision! Hesitate and you auto-fold!" },
+  { name:"🤫 SILENT ROUND", effect:"No talking! All bets must be done with chips only. Any word = 2 chip penalty!" },
+  { name:"🎲 LUCKY CARD", effect:"Before dealing, flip one card from the deck — anyone holding that rank gets 3 bonus chips!" },
+  { name:"👑 ROYALTY TAX", effect:"If you win with a face card (J/Q/K), you must pay 1 chip back to each losing player!" },
+  { name:"🃏 JOKER BOUNTY", effect:"If you're dealt a Joker face-up, everyone else instantly pays you 1 chip!" },
+  { name:"🎰 ALL-IN DARE", effect:"If anyone goes all-in and LOSES, they must tell an embarrassing story!" },
+  { name:"🔀 MUSICAL CHAIRS", effect:"After the deal, everyone shifts one seat to the left and plays the hand they find!" },
+  { name:"🤝 TEAM ROUND", effect:"Pair up! Teammates combine their best cards to make the ultimate hand!" },
+  { name:"🎯 BULLSEYE BET", effect:"Before the hand, predict your hand rank. Correct prediction = double your winnings!" },
+  { name:"🪞 MIRROR ROUND", effect:"Your hole cards are placed face-UP for everyone to see. Community cards are face-DOWN!" },
+];
+
+const ALL_GAMES = [...CLASSIC_GAMES, ...WILD_CARD_GAMES, ...CRAZY_GAMES];
+
+// ── STATE ──
+let roundNum = 0;
+let history = [];
+let gamesPool = shuffle([...ALL_GAMES]);
+let currentView = 'game'; // 'game' | 'stats' | 'allgames'
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function pickGame(categoryFilter) {
+  let pool;
+  if (categoryFilter) {
+    pool = ALL_GAMES.filter(g => g.category === categoryFilter);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  if (gamesPool.length === 0) gamesPool = shuffle([...ALL_GAMES]);
+  let game = gamesPool.pop();
+  if (history.length && game.name === history[history.length-1].name && gamesPool.length) {
+    gamesPool.unshift(game);
+    game = gamesPool.pop();
+  }
+  return game;
+}
+
+function maybeTwist() {
+  return Math.random() < 0.5 ? FUN_TWISTS[Math.floor(Math.random() * FUN_TWISTS.length)] : null;
+}
+
+function getCatClass(cat) {
+  if (cat === 'Classic') return 'cat-classic';
+  if (cat === 'Wild Card') return 'cat-wildcard';
+  return 'cat-crazy';
+}
+
+function getCatIcon(cat) {
+  if (cat === 'Classic') return '🏛️';
+  if (cat === 'Wild Card') return '🃏';
+  return '🤪';
+}
+
+// ── DISPLAY ──
+function showGame(game, twist) {
+  showView('game');
+  const area = document.getElementById('gameArea');
+  let html = `<div class="game-card">`;
+  html += `<div class="game-card-header">`;
+  html += `<div class="category-badge ${getCatClass(game.category)}">${getCatIcon(game.category)} ${game.category}</div>`;
+  html += `<div class="game-name">${game.name}</div>`;
+  html += `<div class="game-players">👥 ${game.players} players</div>`;
+  html += `</div>`;
+  html += `<div class="game-desc">${game.description}</div>`;
+  html += `<div class="game-rules"><h3>📋 Rules</h3><ol>`;
+  game.rules.forEach(r => html += `<li>${r}</li>`);
+  html += `</ol></div>`;
+  if (game.wild) {
+    html += `<div class="wild-badge"><div><span class="label">Wild Cards</span><br><span class="value">${game.wild}</span></div></div>`;
+  }
+  if (twist) {
+    html += `<div class="twist-banner"><div class="twist-name">${twist.name}</div><div class="twist-effect">${twist.effect}</div></div>`;
+  }
+  html += `</div>`;
+  area.innerHTML = html;
+}
+
+function showShuffle(callback) {
+  const overlay = document.getElementById('shuffleOverlay');
+  const emojis = ['🂠','🂡','🂢','🃁','🃑','🃏','🂮','🃞'];
+  overlay.classList.add('active');
+  let i = 0;
+  const interval = setInterval(() => {
+    document.getElementById('shuffleEmoji').textContent = emojis[i % emojis.length];
+    i++;
+  }, 100);
+  setTimeout(() => {
+    clearInterval(interval);
+    overlay.classList.remove('active');
+    callback();
+  }, 1000);
+}
+
+function nextRound(categoryFilter) {
+  showShuffle(() => {
+    const game = pickGame(categoryFilter || null);
+    const twist = maybeTwist();
+    roundNum++;
+    history.push({ game, twist });
+    document.getElementById('roundBadge').style.display = '';
+    document.getElementById('roundNum').textContent = roundNum;
+    showGame(game, twist);
+  });
+}
+
+function pickCategory(cat) {
+  nextRound(cat);
+}
+
+// ── VIEW TOGGLES ──
+function showView(view) {
+  currentView = view;
+  document.getElementById('gameArea').style.display = view === 'game' ? '' : 'none';
+  document.getElementById('statsPanel').classList.toggle('active', view === 'stats');
+  document.getElementById('allGamesPanel').classList.toggle('active', view === 'allgames');
+}
+
+function toggleStats() {
+  if (currentView === 'stats') { showView('game'); return; }
+  showView('stats');
+  renderStats();
+}
+
+function toggleAllGames() {
+  if (currentView === 'allgames') { showView('game'); return; }
+  showView('allgames');
+  renderAllGames();
+}
+
+function toggleRankings() {
+  document.getElementById('rankingsModal').classList.toggle('active');
+}
+
+function renderStats() {
+  const el = document.getElementById('statsContent');
+  if (!history.length) {
+    el.innerHTML = `<h3>📊 Session Stats</h3><p style="color:var(--text-dim)">No rounds played yet. Hit "Next Round" to start!</p>`;
+    return;
+  }
+  const counts = { Classic: 0, 'Wild Card': 0, Crazy: 0 };
+  history.forEach(h => counts[h.game.category]++);
+  const max = Math.max(...Object.values(counts), 1);
+
+  let html = `<h3>📊 Session Stats — ${roundNum} Rounds Played</h3>`;
+  html += `<div style="margin-bottom:1.5rem">`;
+  [['Classic','bar-classic'],['Wild Card','bar-wildcard'],['Crazy','bar-crazy']].forEach(([cat, cls]) => {
+    const pct = (counts[cat] / max) * 100;
+    html += `<div class="stat-bar">
+      <div class="stat-label">${getCatIcon(cat)} ${cat}</div>
+      <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%">${counts[cat]}</div></div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  html += `<h3>🕒 History</h3><div class="history-list">`;
+  history.forEach((h, i) => {
+    html += `<div class="history-item">
+      <div class="history-round">${i+1}</div>
+      <div>
+        <div class="history-name">${h.game.name}</div>
+        <div class="history-cat">${getCatIcon(h.game.category)} ${h.game.category}${h.twist ? ' · ' + h.twist.name : ''}</div>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+function renderAllGames() {
+  const el = document.getElementById('allGamesPanel');
+  let html = '';
+  [['🏛️ Classic', CLASSIC_GAMES], ['🃏 Wild Card', WILD_CARD_GAMES], ['🤪 Crazy', CRAZY_GAMES]].forEach(([title, games]) => {
+    html += `<div class="games-section"><h3>${title}</h3>`;
+    games.forEach(g => {
+      html += `<div class="game-list-item">
+        <span>${g.name}${g.wild ? ' <span style="opacity:0.6">(' + g.wild + ')</span>' : ''}</span>
+        <span class="players-tag">👥 ${g.players}</span>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  html += `<div style="text-align:center;padding:0.5rem;color:var(--text-dim);font-size:0.9rem">${ALL_GAMES.length} games · ${FUN_TWISTS.length} fun twists</div>`;
+  el.innerHTML = html;
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.key === 'n' || e.key === 'N' || e.key === ' ') { e.preventDefault(); nextRound(); }
+  if (e.key === 'Escape') {
+    document.getElementById('rankingsModal').classList.remove('active');
+    showView('game');
+  }
+});
+</script>
+</body>
+</html>
